@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.env
+coverage/
+*.log
+# Dependencies
+node_modules/
+
+# Compiled TypeScript
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Testing
+coverage/
+
+# Operating system files
+.DS_Store
+Thumbs.db
