@@ -6,7 +6,7 @@ coverage/
 # Dependencies
 node_modules/
 
-# Compiled TypeScript
+# Build output
 dist/
 build/
 
