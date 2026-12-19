@@ -25,3 +25,4 @@ coverage/
 # Operating system files
 .DS_Store
 Thumbs.db
+/src/generated/prisma
