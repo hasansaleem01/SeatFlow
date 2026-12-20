@@ -19,4 +19,15 @@ app.get("/health", (req, res) => {
     });
 });
 
+// app.get("/slow", async (req, res) => {
+//     await new Promise((resolve) => {
+//         setTimeout(resolve, 5000);
+//     });
+//
+//     res.status(200).json({
+//         success: true,
+//         message: "Slow request completed"
+//     });
+// });
+
 export default app;
