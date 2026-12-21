@@ -2,6 +2,13 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 
+import { ApiResponse } from "./utils/ApiResponse.utils.js";
+import { ApiError } from "./utils/ApiError.utils.js";
+
+import { errorHandler } from "./middlewares/error.middleware.js";
+import { notFound } from "./middlewares/notFound.middleware.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+
 const app = express();
 
 app.use(helmet());
@@ -11,23 +18,43 @@ app.use(cors());
 app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
+app.use("/api/v1/auth", authRoutes);
+
+app.use(notFound);
+
+app.use(errorHandler);
 
 app.get("/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Server is healthy"
-    });
+    return res.status(200).json(
+        new ApiResponse(
+            {
+                status: "healthy"
+            },
+            "Server is running successfully"
+        )
+    );
+    
 });
 
-// app.get("/slow", async (req, res) => {
-//     await new Promise((resolve) => {
-//         setTimeout(resolve, 5000);
-//     });
-//
-//     res.status(200).json({
-//         success: true,
-//         message: "Slow request completed"
-//     });
-// });
+// Temporary development tests
+if (process.env.NODE_ENV === "development") {
+    app.get("/test-error", async (req, res) => {
+        throw new ApiError(
+            404,
+            "User not found",
+            "USER_NOT_FOUND"
+        );
+    });
+
+    app.get("/test-server-error", async (req, res) => {
+        throw new Error("Unexpected test failure");
+    });
+}
+
+// Register feature routes above these middlewares.
+
+app.use(notFound);
+
+app.use(errorHandler);
 
 export default app;
