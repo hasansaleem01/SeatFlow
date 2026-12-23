@@ -4,7 +4,9 @@ import prisma from "../../config/database.js";
 
 import { ApiError } from "../../utils/ApiError.utils.js";
 
-import { hashPassword } from "../../utils/password.utils.js";
+import { hashPassword,verifyPassword } from "../../utils/password.utils.js";
+
+import { generateAccessToken } from "../../utils/token.utils.js";
 
 const registerUser = async ({ fullName, email, password }) => {
     const passwordHash = await hashPassword(password);
@@ -44,4 +46,53 @@ const registerUser = async ({ fullName, email, password }) => {
     }
 };
 
-export { registerUser };
+const dummyPasswordHash = hashPassword(
+    "SeatFlow-placeholder-for-login-timing"
+);
+
+const loginUser = async ({ email, password }) => {
+    const user = await prisma.user.findUnique({
+        where: {
+            email,
+        },
+
+        select: {
+            id: true,
+            fullName: true,
+            email: true,
+            passwordHash: true,
+            role: true,
+            isActive: true,
+        },
+    });
+
+    const storedHash =
+        user?.passwordHash ?? await dummyPasswordHash;
+
+    const isPasswordValid = await verifyPassword(
+        storedHash,
+        password
+    );
+
+    if (!user || !isPasswordValid || !user.isActive) {
+        throw new ApiError(
+            401,
+            "Invalid email or password",
+            "INVALID_CREDENTIALS"
+        );
+    }
+
+    const accessToken = generateAccessToken(user.id);
+
+    return {
+        user: {
+            id: user.id,
+            fullName: user.fullName,
+            email: user.email,
+            role: user.role,
+        },
+        accessToken,
+    };
+};
+
+export { registerUser, loginUser };

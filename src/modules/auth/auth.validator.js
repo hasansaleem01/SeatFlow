@@ -19,5 +19,18 @@ const registerSchema = z.strictObject({
         .min(12, "Password must contain at least 12 characters")
         .max(128, "Password cannot exceed 128 characters"),
 });
+const loginSchema = z.strictObject({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .max(255)
+        .pipe(z.email("Invalid email address")),
 
-export { registerSchema };
+    password: z
+        .string()
+        .min(1, "Password is required")
+        .max(128, "Password is too long"),
+});
+
+export { registerSchema, loginSchema };
