@@ -2,13 +2,16 @@ import { Router } from "express";
 
 import {
     registerSchema,
-    loginSchema
+    loginSchema,
 } from "./auth.validator.js";
 
 import {
     register,
     login,
-    getCurrentUser
+    getCurrentUser,
+    refreshAccessToken,
+    logout,
+    logoutAll,
 } from "./auth.controller.js";
 
 import { validate } from "../../middlewares/validate.middleware.js";
@@ -33,6 +36,23 @@ router.get(
     "/me",
     authenticate,
     getCurrentUser
+);
+
+router.post(
+    "/refresh",
+    refreshAccessToken
+);
+
+router.post(
+    "/logout",
+    authenticate,
+    logout
+);
+
+router.post(
+    "/logout-all",
+    authenticate,
+    logoutAll
 );
 
 export default router;

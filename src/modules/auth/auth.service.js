@@ -8,6 +8,8 @@ import { hashPassword,verifyPassword } from "../../utils/password.utils.js";
 
 import { generateAccessToken } from "../../utils/token.utils.js";
 
+import { createSession } from "./session.service.js";
+
 const registerUser = async ({ fullName, email, password }) => {
     const passwordHash = await hashPassword(password);
 
@@ -50,7 +52,10 @@ const dummyPasswordHash = hashPassword(
     "SeatFlow-placeholder-for-login-timing"
 );
 
-const loginUser = async ({ email, password }) => {
+const loginUser = async (
+    { email, password },
+    userAgent
+) => {
     const user = await prisma.user.findUnique({
         where: {
             email,
@@ -82,7 +87,15 @@ const loginUser = async ({ email, password }) => {
         );
     }
 
-    const accessToken = generateAccessToken(user.id);
+    const session = await createSession(
+        user.id,
+        userAgent
+    );
+
+    const accessToken = generateAccessToken(
+        user.id,
+        session.sessionId
+    );
 
     return {
         user: {
@@ -91,7 +104,10 @@ const loginUser = async ({ email, password }) => {
             email: user.email,
             role: user.role,
         },
+
         accessToken,
+        refreshToken: session.refreshToken,
+        expiresAt: session.expiresAt,
     };
 };
 

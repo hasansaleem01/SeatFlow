@@ -2,12 +2,24 @@ import prisma from "../config/database.js";
 
 import { ApiError } from "../utils/ApiError.utils.js";
 
-import { verifyAccessToken } from "../utils/token.utils.js";
+import {
+    verifyAccessToken,
+} from "../utils/token.utils.js";
+
+import {
+    rotateRefreshToken,
+    revokeSession,
+    revokeAllSessions,
+} from "../modules/auth/session.service.js";
 
 const authenticate = async (req, res, next) => {
     const authorization = req.get("Authorization");
 
-    if (!authorization) {
+    const match = authorization?.match(
+        /^Bearer\s+(\S+)$/i
+    );
+
+    if (!match) {
         throw new ApiError(
             401,
             "Authentication required",
@@ -15,22 +27,12 @@ const authenticate = async (req, res, next) => {
         );
     }
 
-    const match = authorization.match(
-        /^Bearer +([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i
-    );
-
-    if (!match) {
-        throw new ApiError(
-            401,
-            "Expected Authorization: Bearer <accessToken> using data.accessToken from login",
-            "INVALID_TOKEN"
-        );
-    }
+    const token = match[1];
 
     let decoded;
 
     try {
-        decoded = verifyAccessToken(match[1]);
+        decoded = verifyAccessToken(token);
     } catch (error) {
         if (error.name === "TokenExpiredError") {
             throw new ApiError(
@@ -47,31 +49,56 @@ const authenticate = async (req, res, next) => {
         );
     }
 
-    const user = await prisma.user.findUnique({
+    const session = await prisma.session.findFirst({
         where: {
-            id: decoded.sub,
+            id: decoded.sid,
+
+            userId: decoded.sub,
+
+            revokedAt: null,
+
+            expiresAt: {
+                gt: new Date(),
+            },
+
+            user: {
+                isActive: true,
+            },
         },
 
         select: {
             id: true,
-            fullName: true,
-            email: true,
-            role: true,
-            isActive: true,
+
+            user: {
+                select: {
+                    id: true,
+                    fullName: true,
+                    email: true,
+                    role: true,
+                    isActive: true,
+                },
+            },
         },
     });
 
-    if (!user || !user.isActive) {
+    if (!session) {
         throw new ApiError(
             401,
-            "Authentication required",
+            "Session is no longer active",
             "INVALID_SESSION"
         );
     }
 
-    req.user = user;
+    req.user = session.user;
+
+    req.sessionId = session.id;
 
     next();
 };
 
-export { authenticate };
+export {
+    authenticate,
+    rotateRefreshToken,
+    revokeSession,
+    revokeAllSessions,
+};

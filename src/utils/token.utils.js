@@ -1,5 +1,6 @@
 import "dotenv/config";
 import jwt from "jsonwebtoken";
+import { randomBytes, createHash } from "node:crypto";
 
 const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
 
@@ -12,10 +13,11 @@ if (!/^[a-fA-F0-9]{64}$/.test(accessTokenSecret || "")) {
     );
 }
 
-const generateAccessToken = (userId) => {
+const generateAccessToken = (userId, sessionId) => {
     return jwt.sign(
         {
             type: "access",
+            sid: sessionId,
         },
         accessTokenSecret,
         {
@@ -39,12 +41,30 @@ const verifyAccessToken = (token) => {
         typeof payload !== "object" ||
         payload.type !== "access" ||
         typeof payload.sub !== "string" ||
+        typeof payload.sid !== "string" ||
         typeof payload.exp !== "number"
     ) {
-        throw new jwt.JsonWebTokenError("Invalid token claims");
+        throw new jwt.JsonWebTokenError(
+            "Invalid token claims"
+        );
     }
 
     return payload;
 };
 
-export { generateAccessToken, verifyAccessToken };
+const generateRefreshToken = () => {
+    return randomBytes(32).toString("hex");
+};
+
+const hashRefreshToken = (token) => {
+    return createHash("sha256")
+        .update(token)
+        .digest("hex");
+};
+
+export {
+    generateAccessToken,
+    verifyAccessToken,
+    generateRefreshToken,
+    hashRefreshToken,
+};
