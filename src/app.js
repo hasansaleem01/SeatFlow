@@ -1,45 +1,50 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-
 import cookieParser from "cookie-parser";
 
 import { ApiResponse } from "./utils/ApiResponse.utils.js";
 import { ApiError } from "./utils/ApiError.utils.js";
 
-import { errorHandler } from "./middlewares/error.middleware.js";
-import { notFound } from "./middlewares/notFound.middleware.js";
+import {
+    errorHandler,
+} from "./middlewares/error.middleware.js";
+
+import {
+    notFound,
+} from "./middlewares/notFound.middleware.js";
+
 import authRoutes from "./modules/auth/auth.routes.js";
+import userRoutes from "./modules/users/user.routes.js";
 
 const app = express();
 
+// Security middleware
 app.use(helmet());
-
 app.use(cors());
 
+// Request body parsing
 app.use(express.json());
-
 app.use(express.urlencoded({ extended: true }));
 
+// Cookie parsing
 app.use(cookieParser());
 
-app.use("/api/v1/auth", authRoutes);
-
-app.use(notFound);
-
-app.use(errorHandler);
-
+// Health check
 app.get("/health", (req, res) => {
     return res.status(200).json(
         new ApiResponse(
             {
-                status: "healthy"
+                status: "healthy",
             },
             "Server is running successfully"
         )
     );
-    
 });
+
+// Feature routes
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/users", userRoutes);
 
 // Temporary development tests
 if (process.env.NODE_ENV === "development") {
@@ -56,10 +61,10 @@ if (process.env.NODE_ENV === "development") {
     });
 }
 
-// Register feature routes above these middlewares.
-
+// Handle unknown routes
 app.use(notFound);
 
+// Global error handler
 app.use(errorHandler);
 
 export default app;

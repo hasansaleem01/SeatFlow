@@ -56,8 +56,8 @@ const revokeSession = async (sessionId, userId) => {
     });
 };
 
-const revokeAllSessions = async (userId) => {
-    return prisma.session.updateMany({
+const revokeAllSessions = async (userId, db = prisma) => {
+    return db.session.updateMany({
         where: {
             userId,
             revokedAt: null,

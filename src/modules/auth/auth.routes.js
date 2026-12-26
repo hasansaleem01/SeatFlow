@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { Role } from "@prisma/client";
 
 import {
     registerSchema,
@@ -14,22 +15,25 @@ import {
     logoutAll,
 } from "./auth.controller.js";
 
-import { Role } from "@prisma/client";
-
 import {
-    authorize
+    authorize,
 } from "../../middlewares/authorize.middleware.js";
 
 import {
-    ApiResponse
+    ApiResponse,
 } from "../../utils/ApiResponse.utils.js";
 
-import { validate } from "../../middlewares/validate.middleware.js";
+import {
+    validate,
+} from "../../middlewares/validate.middleware.js";
 
-import { authenticate } from "../../middlewares/auth.middleware.js";
+import {
+    authenticate,
+} from "../../middlewares/auth.middleware.js";
 
 const router = Router();
 
+// Authentication routes
 router.post(
     "/register",
     validate(registerSchema),
@@ -65,14 +69,13 @@ router.post(
     logoutAll
 );
 
+// Development-only RBAC tests
 if (process.env.NODE_ENV === "development") {
+
     router.get(
         "/admin-test",
-
         authenticate,
-
         authorize(Role.ADMIN),
-
         (req, res) => {
             return res.status(200).json(
                 new ApiResponse(
@@ -87,11 +90,8 @@ if (process.env.NODE_ENV === "development") {
 
     router.get(
         "/organiser-test",
-
         authenticate,
-
         authorize(Role.ADMIN, Role.ORGANISER),
-
         (req, res) => {
             return res.status(200).json(
                 new ApiResponse(
@@ -103,18 +103,22 @@ if (process.env.NODE_ENV === "development") {
             );
         }
     );
-}
 
-router.get(
-    "/customer-test",
-    authenticate,
-    authorize(Role.USER),
-    (req, res) => {
-        res.status(200).json({
-            success: true,
-            message: "Customer access granted",
-        });
-    }
-);
+    router.get(
+        "/customer-test",
+        authenticate,
+        authorize(Role.USER),
+        (req, res) => {
+            return res.status(200).json(
+                new ApiResponse(
+                    {
+                        role: req.user.role,
+                    },
+                    "Customer access granted"
+                )
+            );
+        }
+    );
+}
 
 export default router;
