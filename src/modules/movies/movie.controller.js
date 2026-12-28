@@ -6,6 +6,10 @@ import {
     getAllGenres,
     getAllLanguages,
     createMovie,
+    getMovieById,
+    updateMovie,
+    deleteMovie,
+    getMovies,
 } from "./movie.service.js";
 
 const listGenres = async (req, res) => {
@@ -43,8 +47,67 @@ const addMovie = async (req, res) => {
     );
 };
 
+const getMovie = async (req, res) => {
+    const { movieId } = req.validatedParams;
+
+    const movie = await getMovieById(movieId);
+
+    return res.status(200).json(
+        new ApiResponse(
+            movie,
+            "Movie fetched successfully"
+        )
+    );
+};
+
+const editMovie = async (req, res) => {
+    const { movieId } = req.validatedParams;
+
+    const movie = await updateMovie(
+        movieId,
+        req.validatedBody
+    );
+
+    return res.status(200).json(
+        new ApiResponse(
+            movie,
+            "Movie updated successfully"
+        )
+    );
+};
+
+const removeMovie = async (req, res) => {
+    const { movieId } = req.validatedParams;
+
+    await deleteMovie(movieId);
+
+    return res.status(200).json(
+        new ApiResponse(
+            null,
+            "Movie deleted successfully"
+        )
+    );
+};
+
+const listMovies = async (req, res) => {
+    const result = await getMovies(
+        req.validatedQuery
+    );
+
+    return res.status(200).json(
+        new ApiResponse(
+            result,
+            "Movies fetched successfully"
+        )
+    );
+};
+
 export {
     listGenres,
     listLanguages,
     addMovie,
+    getMovie,
+    editMovie,
+    removeMovie,
+    listMovies,
 };

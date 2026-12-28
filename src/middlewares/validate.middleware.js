@@ -1,14 +1,16 @@
 import { ApiError } from "../utils/ApiError.utils.js";
 
-const validate = (schema) => {
+const validate = (schema, source = "body") => {
     return (req, res, next) => {
-        const result = schema.safeParse(req.body);
+        const result = schema.safeParse(req[source]);
 
         if (!result.success) {
-            const errors = result.error.issues.map((issue) => ({
-                field: issue.path.join(".") || "body",
-                message: issue.message,
-            }));
+            const errors = result.error.issues.map(
+                (issue) => ({
+                    field: issue.path.join("."),
+                    message: issue.message,
+                })
+            );
 
             return next(
                 new ApiError(
@@ -20,7 +22,17 @@ const validate = (schema) => {
             );
         }
 
-        req.validatedBody = result.data;
+        if (source === "body") {
+            req.validatedBody = result.data;
+        }
+
+        if (source === "params") {
+            req.validatedParams = result.data;
+        }
+
+        if (source === "query") {
+            req.validatedQuery = result.data;
+        }
 
         next();
     };
