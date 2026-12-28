@@ -66,3 +66,86 @@ model RefreshToken {
   @@index([sessionId])
   @@map("refresh_tokens")
 }
+
+model Movie {
+  id String @id @default(uuid()) @db.Uuid
+
+  title String @db.VarChar(200)
+
+  description String @db.Text
+
+  durationMinutes Int @map("duration_minutes")
+
+  releaseDate DateTime @map("release_date") @db.Date
+
+  certification String? @db.VarChar(20)
+
+  posterUrl String? @map("poster_url") @db.Text
+
+  trailerUrl String? @map("trailer_url") @db.Text
+
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  genres MovieGenre[]
+
+  languages MovieLanguage[]
+
+  @@index([deletedAt, releaseDate, id])
+  @@map("movies")
+}
+
+model Genre {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @unique @db.VarChar(50)
+
+  slug String @unique @db.VarChar(60)
+
+  movies MovieGenre[]
+
+  @@map("genres")
+}
+
+model Language {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @unique @db.VarChar(50)
+
+  code String @unique @db.VarChar(10)
+
+  movies MovieLanguage[]
+
+  @@map("languages")
+}
+
+model MovieGenre {
+  movieId String @map("movie_id") @db.Uuid
+
+  genreId String @map("genre_id") @db.Uuid
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Restrict)
+
+  @@id([movieId, genreId])
+  @@index([genreId])
+  @@map("movie_genres")
+}
+
+model MovieLanguage {
+  movieId String @map("movie_id") @db.Uuid
+
+  languageId String @map("language_id") @db.Uuid
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  language Language @relation(fields: [languageId], references: [id], onDelete: Restrict)
+
+  @@id([movieId, languageId])
+  @@index([languageId])
+  @@map("movie_languages")
+}

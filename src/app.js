@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
+import catalogueRoutes from "./modules/movies/catalogue.routes.js";
 
 import { ApiResponse } from "./utils/ApiResponse.utils.js";
 import { ApiError } from "./utils/ApiError.utils.js";
@@ -9,6 +10,8 @@ import { ApiError } from "./utils/ApiError.utils.js";
 import {
     errorHandler,
 } from "./middlewares/error.middleware.js";
+
+import movieRoutes from "./modules/movies/movie.routes.js";
 
 import {
     notFound,
@@ -60,6 +63,13 @@ if (process.env.NODE_ENV === "development") {
         throw new Error("Unexpected test failure");
     });
 }
+
+// Feature routes
+// Feature routes
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/users", userRoutes);
+app.use("/api/v1", catalogueRoutes);
+app.use("/api/v1/movies", movieRoutes);
 
 // Handle unknown routes
 app.use(notFound);
