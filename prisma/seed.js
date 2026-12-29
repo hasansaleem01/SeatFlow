@@ -48,19 +48,20 @@ const main = async () => {
             });
         }
 
-        for (const language of languages) {
-            await tx.language.upsert({
-                where: {
-                    code: language.code,
-                },
+       for (const city of cities) {
+    await tx.city.upsert({
+        where: {
+            slug: city.slug,
+        },
 
-                update: {
-                    name: language.name,
-                },
+        update: {
+            name: city.name,
+            state: city.state,
+        },
 
-                create: language,
-            });
-        }
+        create: city,
+    });
+}
     });
 
     console.log(`${genres.length} genres seeded successfully`);
@@ -68,9 +69,116 @@ const main = async () => {
     console.log(
         `${languages.length} languages seeded successfully`
     );
-
+console.log(
+    `${cities.length} cities seeded successfully`);
     console.log("Database seeding completed successfully");
+
+    
+
 };
+
+const cities = [
+    {
+        name: "Prayagraj",
+        state: "Uttar Pradesh",
+        slug: "prayagraj",
+    },
+    {
+        name: "Lucknow",
+        state: "Uttar Pradesh",
+        slug: "lucknow",
+    },
+    {
+        name: "Varanasi",
+        state: "Uttar Pradesh",
+        slug: "varanasi",
+    },
+    {
+        name: "Kanpur",
+        state: "Uttar Pradesh",
+        slug: "kanpur",
+    },
+    {
+        name: "Noida",
+        state: "Uttar Pradesh",
+        slug: "noida",
+    },
+    {
+        name: "Delhi",
+        state: "Delhi",
+        slug: "delhi",
+    },
+    {
+        name: "Mumbai",
+        state: "Maharashtra",
+        slug: "mumbai",
+    },
+    {
+        name: "Pune",
+        state: "Maharashtra",
+        slug: "pune",
+    },
+    {
+        name: "Bengaluru",
+        state: "Karnataka",
+        slug: "bengaluru",
+    },
+    {
+        name: "Hyderabad",
+        state: "Telangana",
+        slug: "hyderabad",
+    },
+    {
+        name: "Chennai",
+        state: "Tamil Nadu",
+        slug: "chennai",
+    },
+    {
+        name: "Kolkata",
+        state: "West Bengal",
+        slug: "kolkata",
+    },
+    {
+        name: "Jaipur",
+        state: "Rajasthan",
+        slug: "jaipur",
+    },
+    {
+        name: "Ahmedabad",
+        state: "Gujarat",
+        slug: "ahmedabad",
+    },
+    {
+        name: "Patna",
+        state: "Bihar",
+        slug: "patna",
+    },
+    {
+        name: "Bhopal",
+        state: "Madhya Pradesh",
+        slug: "bhopal",
+    },
+    {
+        name: "Indore",
+        state: "Madhya Pradesh",
+        slug: "indore",
+    },
+    {
+        name: "Gurugram",
+        state: "Haryana",
+        slug: "gurugram",
+    },
+    {
+        name: "Chandigarh",
+        state: "Chandigarh",
+        slug: "chandigarh",
+    },
+    {
+        name: "Kochi",
+        state: "Kerala",
+        slug: "kochi",
+    },
+];
 
 main()
     .catch((error) => {

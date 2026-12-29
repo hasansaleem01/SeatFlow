@@ -20,6 +20,9 @@ import {
 import authRoutes from "./modules/auth/auth.routes.js";
 import userRoutes from "./modules/users/user.routes.js";
 
+import theatreRoutes from "./modules/theatres/theatre.routes.js";
+import cityRoutes from "./modules/theatres/city.routes.js";
+
 const app = express();
 
 // Security middleware
@@ -70,6 +73,9 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1", catalogueRoutes);
 app.use("/api/v1/movies", movieRoutes);
+
+app.use("/api/v1/cities", cityRoutes);
+app.use("/api/v1/theatres", theatreRoutes);
 
 // Handle unknown routes
 app.use(notFound);

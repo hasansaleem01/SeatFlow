@@ -10,6 +10,8 @@ if (!connectionString) {
 
 const adapter = new PrismaPg({
     connectionString,
+    // Prisma's pg adapter assumes UTC when reading and writing timestamptz.
+    onConnect: (client) => client.query("SET TIME ZONE 'UTC'"),
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,

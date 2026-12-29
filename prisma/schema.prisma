@@ -31,6 +31,7 @@ model User {
 
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions  Session[]
+  theatres  Theatre[]
 
   @@map("users")
 }
@@ -148,4 +149,67 @@ model MovieLanguage {
   @@id([movieId, languageId])
   @@index([languageId])
   @@map("movie_languages")
+}
+
+enum TheatreStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model City {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(100)
+
+  state String @db.VarChar(100)
+
+  country String @default("India") @db.VarChar(100)
+
+  slug String @unique @db.VarChar(150)
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  theatres Theatre[]
+
+  @@unique([name, state, country])
+  @@map("cities")
+}
+
+model Theatre {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(150)
+
+  address String @db.VarChar(500)
+
+  postalCode String @map("postal_code") @db.VarChar(10)
+
+  ownerId String @map("owner_id") @db.Uuid
+
+  cityId String @map("city_id") @db.Uuid
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+
+  status TheatreStatus @default(PENDING)
+
+  rejectionReason String? @map("rejection_reason") @db.VarChar(500)
+
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([ownerId, deletedAt])
+  @@index([cityId, status, deletedAt])
+  @@index([status, deletedAt])
+  @@map("theatres")
 }
