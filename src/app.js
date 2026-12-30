@@ -17,6 +17,8 @@ import {
     notFound,
 } from "./middlewares/notFound.middleware.js";
 
+import screenRoutes from "./modules/screens/screen.routes.js";
+
 import authRoutes from "./modules/auth/auth.routes.js";
 import userRoutes from "./modules/users/user.routes.js";
 
@@ -74,8 +76,14 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1", catalogueRoutes);
 app.use("/api/v1/movies", movieRoutes);
 
+
 app.use("/api/v1/cities", cityRoutes);
 app.use("/api/v1/theatres", theatreRoutes);
+
+app.use(
+    "/api/v1/theatres/:theatreId/screens",
+    screenRoutes
+);
 
 // Handle unknown routes
 app.use(notFound);
