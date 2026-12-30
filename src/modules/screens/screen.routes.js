@@ -24,6 +24,7 @@ import {
 
 import {
     addScreen,
+    listTheatreScreens,
 } from "./screen.controller.js";
 
 const router = Router({
@@ -37,6 +38,14 @@ router.post(
     validate(theatreParamsSchema, "params"),
     validate(createScreenSchema),
     addScreen
+);
+
+router.get(
+    "/",
+    authenticate,
+    authorize(Role.ORGANISER),
+    validate(theatreParamsSchema, "params"),
+    listTheatreScreens
 );
 
 export default router;

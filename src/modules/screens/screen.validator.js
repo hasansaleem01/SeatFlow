@@ -45,7 +45,26 @@ const screenParamsSchema = z.strictObject({
     screenId: z.uuid("Invalid screen ID"),
 });
 
+const updateScreenSchema = z.strictObject({
+    name: z
+        .string()
+        .trim()
+        .min(1)
+        .max(100)
+        .optional(),
+
+    isActive: z
+        .boolean()
+        .optional(),
+}).refine(
+    (data) => Object.keys(data).length > 0,
+    {
+        message: "At least one field must be provided",
+    }
+);
+
 export {
     createScreenSchema,
     screenParamsSchema,
+    updateScreenSchema,
 };

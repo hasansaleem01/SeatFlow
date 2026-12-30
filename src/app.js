@@ -25,6 +25,10 @@ import userRoutes from "./modules/users/user.routes.js";
 import theatreRoutes from "./modules/theatres/theatre.routes.js";
 import cityRoutes from "./modules/theatres/city.routes.js";
 
+import screenDetailRoutes from "./modules/screens/screenDetail.routes.js";
+
+import seatRoutes from "./modules/seats/seat.routes.js";
+
 const app = express();
 
 // Security middleware
@@ -53,6 +57,11 @@ app.get("/health", (req, res) => {
 // Feature routes
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
+app.use(
+    "/api/v1/screens",
+    screenDetailRoutes
+);
+app.use("/api/v1/seats", seatRoutes);
 
 // Temporary development tests
 if (process.env.NODE_ENV === "development") {
