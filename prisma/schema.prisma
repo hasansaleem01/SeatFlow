@@ -69,6 +69,8 @@ model RefreshToken {
 }
 
 model Movie {
+  shows Show[]
+
   id String @id @default(uuid()) @db.Uuid
 
   title String @db.VarChar(200)
@@ -112,6 +114,8 @@ model Genre {
 }
 
 model Language {
+  shows Show[]
+
   id String @id @default(uuid()) @db.Uuid
 
   name String @unique @db.VarChar(50)
@@ -222,6 +226,8 @@ enum SeatCategory {
 }
 
 model Screen {
+  shows Show[]
+
   id String @id @default(uuid()) @db.Uuid
 
   theatreId String @map("theatre_id") @db.Uuid
@@ -249,6 +255,8 @@ model Screen {
 }
 
 model Seat {
+  showSeats ShowSeat[]
+
   id String @id @default(uuid()) @db.Uuid
 
   screenId String @map("screen_id") @db.Uuid
@@ -268,5 +276,92 @@ model Seat {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([screenId, rowLabel, seatNumber])
+  @@unique([id, screenId])
   @@map("seats")
+}
+
+enum ShowStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+enum ShowSeatStatus {
+  AVAILABLE
+  LOCKED
+  BOOKED
+  BLOCKED
+}
+
+model Show {
+  id String @id @default(uuid()) @db.Uuid
+
+  movieId String @map("movie_id") @db.Uuid
+
+  screenId String @map("screen_id") @db.Uuid
+
+  languageId String @map("language_id") @db.Uuid
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Restrict)
+
+  screen Screen @relation(fields: [screenId], references: [id], onDelete: Restrict)
+
+  language Language @relation(fields: [languageId], references: [id], onDelete: Restrict)
+
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+
+  endsAt DateTime @map("ends_at") @db.Timestamptz(3)
+
+  occupiedUntil DateTime @map("occupied_until") @db.Timestamptz(3)
+
+  durationMinutes Int @map("duration_minutes")
+
+  bufferMinutes Int @default(15) @map("buffer_minutes")
+
+  status ShowStatus @default(SCHEDULED)
+
+  cancellationReason String? @map("cancellation_reason") @db.VarChar(500)
+
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  showSeats ShowSeat[]
+
+  @@unique([id, screenId])
+  @@index([movieId, status, startsAt])
+  @@index([screenId, startsAt])
+  @@index([status, startsAt])
+  @@map("shows")
+}
+
+model ShowSeat {
+  id String @id @default(uuid()) @db.Uuid
+
+  showId String @map("show_id") @db.Uuid
+
+  seatId String @map("seat_id") @db.Uuid
+
+  screenId String @map("screen_id") @db.Uuid
+
+  show Show @relation(fields: [showId, screenId], references: [id, screenId], onDelete: Restrict, onUpdate: Restrict)
+
+  seat Seat @relation(fields: [seatId, screenId], references: [id, screenId], onDelete: Restrict, onUpdate: Restrict)
+
+  category SeatCategory
+
+  price Decimal @db.Decimal(10, 2)
+
+  status ShowSeatStatus @default(AVAILABLE)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([showId, seatId])
+  @@index([showId, status])
+  @@index([seatId])
+  @@map("show_seats")
 }

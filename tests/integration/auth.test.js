@@ -21,11 +21,26 @@ test("login and current user authentication", async (t) => {
         isActive: true,
     };
     const passwordHash = await hashPassword(password);
-    const original = prisma.user.findUnique;
-    t.after(() => { prisma.user.findUnique = original; });
-    prisma.user.findUnique = async ({ where }) => {
-        if (where.email === user.email) return { ...user, passwordHash };
-        return where.id === user.id ? user : null;
+    const originalFindUser = prisma.user.findUnique;
+    const originalCreateSession = prisma.session.create;
+    const originalFindSession = prisma.session.findFirst;
+    t.after(() => {
+        prisma.user.findUnique = originalFindUser;
+        prisma.session.create = originalCreateSession;
+        prisma.session.findFirst = originalFindSession;
+    });
+
+    let session;
+    prisma.user.findUnique = async ({ where }) =>
+        where.email === user.email ? { ...user, passwordHash } : null;
+    prisma.session.create = async ({ data }) => {
+        assert.equal(data.userId, user.id);
+        session = { id: randomUUID(), user };
+        return session;
+    };
+    prisma.session.findFirst = async ({ where }) => {
+        if (where.id !== session?.id || where.userId !== user.id) return null;
+        return session;
     };
 
     const server = app.listen(0, "127.0.0.1");
@@ -70,6 +85,15 @@ test("login and current user authentication", async (t) => {
         const response = await me(`Bearer ${data.accessToken}x`);
         assert.equal(response.status, 401);
         assert.equal((await response.json()).code, "INVALID_TOKEN");
+    });
+
+    await t.test("rejects a valid token when its session is gone", async (t) => {
+        const activeSession = session;
+        t.after(() => { session = activeSession; });
+        session = null;
+        const response = await me(`Bearer ${data.accessToken}`);
+        assert.equal(response.status, 401);
+        assert.equal((await response.json()).code, "INVALID_SESSION");
     });
 
     await t.test("accepts the same token at 9 seconds and rejects it at 10", async () => {

@@ -15,15 +15,23 @@ import {
 const authenticate = async (req, res, next) => {
     const authorization = req.get("Authorization");
 
-    const match = authorization?.match(
-        /^Bearer\s+(\S+)$/i
+    if (!authorization) {
+        throw new ApiError(
+            401,
+            "Authentication required",
+            "TOKEN_MISSING"
+        );
+    }
+
+    const match = authorization.match(
+        /^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i
     );
 
     if (!match) {
         throw new ApiError(
             401,
-            "Authentication required",
-            "TOKEN_MISSING"
+            "Use the data.accessToken value from login as Bearer <accessToken>",
+            "INVALID_TOKEN"
         );
     }
 
